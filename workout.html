@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness App</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f0f0f0;display:flex;align-items:flex-start;justify-content:center;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+:root{
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f5f5f5;
+  --color-background-tertiary:#ebebeb;
+  --color-text-primary:#111111;
+  --color-text-secondary:#666666;
+  --color-text-tertiary:#999999;
+  --color-border-tertiary:rgba(0,0,0,0.1);
+  --color-border-secondary:rgba(0,0,0,0.18);
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+  --border-radius-xl:20px;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-background-primary:#1c1c1e;
+    --color-background-secondary:#2c2c2e;
+    --color-background-tertiary:#3a3a3c;
+    --color-text-primary:#ffffff;
+    --color-text-secondary:#aeaeb2;
+    --color-text-tertiary:#636366;
+    --color-border-tertiary:rgba(255,255,255,0.1);
+    --color-border-secondary:rgba(255,255,255,0.18);
+  }
+  body{background:#000;}
+  .wo-panel{background:rgba(20,20,20,0.55)!important;border-color:rgba(255,255,255,0.15)!important;}
+  .wo-panel .scrubber-time{color:rgba(255,255,255,0.5)!important;}
+  .wo-panel .cbtn{background:rgba(255,255,255,0.12)!important;color:#fff!important;}
+  .wo-btn{background:rgba(30,30,30,0.7)!important;border-color:rgba(255,255,255,0.2)!important;color:#fff!important;}
+}
+.app{max-width:390px;width:100%;margin:0 auto;background:var(--color-background-tertiary);border-radius:var(--border-radius-xl);overflow:hidden;border:0.5px solid var(--color-border-tertiary);min-height:100vh;display:flex;flex-direction:column;}
+@media(min-width:420px){.app{min-height:760px;margin:20px auto;}}
+.screen{flex:1;display:none;flex-direction:column;}
+.screen.visible{display:flex;}
+.tab-bar{background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);display:flex;height:64px;flex-shrink:0;}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;font-size:11px;color:var(--color-text-tertiary);}
+.tab-btn.active{color:#533AB7;}
+.tab-btn i{font-size:22px;}
+.home-scroll{overflow-y:auto;flex:1;padding:20px 16px 8px;}
+.greeting{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px;}
+.subtext{font-size:14px;color:var(--color-text-secondary);margin-bottom:20px;}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px;cursor:pointer;transition:transform .12s;}
+.card:active{transform:scale(.97);}
+.card.wide{grid-column:span 2;display:flex;align-items:center;gap:14px;}
+.cicon{width:46px;height:46px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;margin-bottom:10px;}
+.card.wide .cicon{margin-bottom:0;}
+.cicon.p{background:#EEEDFE;color:#533AB7;}
+.cicon.t{background:#E1F5EE;color:#0F6E56;}
+.ctag{font-size:10px;font-weight:500;letter-spacing:.05em;color:var(--color-text-tertiary);margin-bottom:5px;}
+.ctitle{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;}
+.cmeta{font-size:12px;color:var(--color-text-secondary);}
+.pbar{height:4px;background:var(--color-background-secondary);border-radius:2px;margin-top:8px;}
+.pfill{height:100%;border-radius:2px;}
+.sec-label{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin:18px 0 10px;}
+.recent{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden;}
+.recent-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.recent-row:last-child{border-bottom:none;}
+.prof-scroll{overflow-y:auto;flex:1;padding:20px 16px 8px;}
+.avatar-row{display:flex;align-items:center;gap:14px;background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:16px;margin-bottom:14px;}
+.avatar{width:56px;height:56px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;color:#533AB7;flex-shrink:0;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.scard{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;}
+.slabel{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;}
+.sval{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.sunit{font-size:13px;color:var(--color-text-secondary);font-weight:400;}
+.settings-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.srow:last-child{border-bottom:none;}
+.srow-l{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--color-text-primary);}
+.srow-l i{font-size:18px;color:var(--color-text-secondary);}
+.wo{flex:1;position:relative;overflow:hidden;}
+.wo-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.wo-topbar{position:absolute;top:0;left:0;right:0;z-index:10;padding:14px 14px 0;}
+.wo-topbar-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.wo-btn{background:rgba(255,255,255,0.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:0.5px solid rgba(255,255,255,0.5);border-radius:var(--border-radius-md);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1a1a1a;font-size:20px;flex-shrink:0;}
+.wo-ex-title{font-size:15px;font-weight:500;color:white;text-align:center;flex:1;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,0.4);}
+.wo-ex-dots{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap;overflow:hidden;}
+.exdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.35);transition:all .25s;flex-shrink:0;}
+.exdot.done{background:rgba(175,169,236,0.8);}
+.exdot.active{background:white;width:20px;border-radius:4px;}
+.rest-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:8;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+.rest-overlay.show{display:flex;}
+.rest-big{font-size:80px;font-weight:500;color:#5DCAA5;line-height:1;}
+.rest-lbl{font-size:16px;color:rgba(255,255,255,0.85);}
+.rest-next{font-size:13px;color:rgba(255,255,255,0.6);margin-top:6px;}
+.wo-panel{position:absolute;bottom:8px;left:8px;right:8px;z-index:10;background:rgba(255,255,255,0.52);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:0.5px solid rgba(255,255,255,0.65);border-radius:20px;padding:14px 16px 16px;}
+.scrubber-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.scrubber-track{flex:1;height:4px;background:rgba(0,0,0,0.12);border-radius:2px;overflow:hidden;cursor:default;}
+.scrubber-fill{height:100%;background:#533AB7;border-radius:2px;width:0%;transition:width 1s linear;}
+.scrubber-time{font-size:13px;font-weight:500;color:rgba(0,0,0,0.5);white-space:nowrap;min-width:28px;text-align:right;}
+.wo-controls{display:flex;align-items:center;justify-content:center;gap:14px;}
+.cbtn{background:rgba(0,0,0,0.08);border:none;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1a1a1a;transition:transform .1s;}
+.cbtn:active{transform:scale(.92);}
+.cbtn.primary{width:58px;height:58px;background:#533AB7;color:white;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="screen visible" id="s-home" style="flex-direction:column;">
+    <div class="home-scroll">
+      <div class="greeting">Привет, Алекс 👋</div>
+      <div class="subtext">Готов к тренировке сегодня?</div>
+      <div class="bento">
+        <div class="card wide" onclick="openWorkout(0)">
+          <div class="cicon p"><i class="ti ti-bolt"></i></div>
+          <div style="flex:1;min-width:0;">
+            <div class="ctag">ПОПУЛЯРНОЕ · 7 МИН</div>
+            <div class="ctitle">7-минутная тренировка</div>
+            <div class="cmeta">12 упражнений · без снаряжения</div>
+            <div class="pbar" style="margin-top:8px;"><div class="pfill" style="width:60%;background:#533AB7;"></div></div>
+          </div>
+        </div>
+        <div class="card" onclick="openWorkout(1)">
+          <div class="cicon t"><i class="ti ti-flame"></i></div>
+          <div class="ctag">КАРДИО</div>
+          <div class="ctitle">Жиросжигание</div>
+          <div class="cmeta">20 мин · средний</div>
+        </div>
+        <div class="card" onclick="openWorkout(2)">
+          <div class="ctag">СИЛА</div>
+          <div class="ctitle">Верх тела</div>
+          <div class="cmeta">25 мин · сложный</div>
+        </div>
+      </div>
+      <div class="sec-label">Недавние</div>
+      <div class="recent">
+        <div class="recent-row">
+          <i class="ti ti-check" style="font-size:18px;color:#0F6E56;"></i>
+          <div style="flex:1;"><div style="font-size:14px;color:var(--color-text-primary);">7-минутная тренировка</div><div style="font-size:12px;color:var(--color-text-secondary);">Вчера · 7 мин</div></div>
+          <span style="font-size:12px;color:#0F6E56;font-weight:500;">+42 ккал</span>
+        </div>
+        <div class="recent-row">
+          <i class="ti ti-check" style="font-size:18px;color:#0F6E56;"></i>
+          <div style="flex:1;"><div style="font-size:14px;color:var(--color-text-primary);">Жиросжигание</div><div style="font-size:12px;color:var(--color-text-secondary);">2 дня назад · 20 мин</div></div>
+          <span style="font-size:12px;color:#0F6E56;font-weight:500;">+140 ккал</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('home')"><i class="ti ti-dumbbell"></i><span>Тренировки</span></button>
+      <button class="tab-btn" onclick="showTab('profile')"><i class="ti ti-user-circle"></i><span>Профиль</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-profile" style="flex-direction:column;">
+    <div class="prof-scroll">
+      <div class="avatar-row">
+        <div class="avatar">АС</div>
+        <div><div style="font-size:17px;font-weight:500;color:var(--color-text-primary);">Алекс Смирнов</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px;">Участник с января 2024</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="scard"><div class="slabel">Тренировок</div><div class="sval">47</div></div>
+        <div class="scard"><div class="slabel">Серия дней</div><div class="sval">12 <span class="sunit">дн</span></div></div>
+        <div class="scard"><div class="slabel">Время</div><div class="sval">6.2 <span class="sunit">ч</span></div></div>
+        <div class="scard"><div class="slabel">Калории</div><div class="sval">3 840</div></div>
+      </div>
+      <div class="sec-label" style="margin-top:4px;">Настройки</div>
+      <div class="settings-card">
+        <div class="srow"><div class="srow-l"><i class="ti ti-user"></i>Личные данные</div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--color-text-tertiary);"></i></div>
+        <div class="srow"><div class="srow-l"><i class="ti ti-bell"></i>Уведомления</div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--color-text-tertiary);"></i></div>
+        <div class="srow"><div class="srow-l"><i class="ti ti-target"></i>Цели</div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--color-text-tertiary);"></i></div>
+        <div class="srow"><div class="srow-l"><i class="ti ti-lock"></i>Конфиденциальность</div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--color-text-tertiary);"></i></div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn" onclick="showTab('home')"><i class="ti ti-dumbbell"></i><span>Тренировки</span></button>
+      <button class="tab-btn active" onclick="showTab('profile')"><i class="ti ti-user-circle"></i><span>Профиль</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-workout" style="flex-direction:column;">
+    <div class="wo">
+      <svg class="wo-media" viewBox="0 0 380 760" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a6fa8"/><stop offset="55%" stop-color="#5baee0"/><stop offset="100%" stop-color="#a8d8f0"/></linearGradient>
+          <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a9fc4"/><stop offset="100%" stop-color="#2a6b8a"/></linearGradient>
+          <linearGradient id="gMtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8eb8d4"/><stop offset="100%" stop-color="#6a96b2"/></linearGradient>
+          <linearGradient id="gMtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a7a96"/><stop offset="100%" stop-color="#2d5c78"/></linearGradient>
+          <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e8c5a"/><stop offset="100%" stop-color="#2d5c38"/></linearGradient>
+          <radialGradient id="gSun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe97a"/><stop offset="60%" stop-color="#ffcd3c"/><stop offset="100%" stop-color="#ffcd3c" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="380" height="760" fill="url(#gSky)"/>
+        <circle cx="300" cy="110" r="70" fill="url(#gSun)" opacity="0.7"/>
+        <circle cx="300" cy="110" r="28" fill="#ffe97a"/>
+        <ellipse cx="60" cy="90" rx="55" ry="22" fill="white" opacity="0.55"/>
+        <ellipse cx="90" cy="78" rx="38" ry="18" fill="white" opacity="0.5"/>
+        <ellipse cx="200" cy="60" rx="48" ry="18" fill="white" opacity="0.4"/>
+        <ellipse cx="230" cy="50" rx="30" ry="14" fill="white" opacity="0.35"/>
+        <path d="M-10,360 L60,200 L100,260 L160,160 L220,240 L280,130 L340,210 L390,170 L390,400 L-10,400Z" fill="url(#gMtn1)"/>
+        <polygon points="160,160 140,195 180,195" fill="white" opacity="0.7"/>
+        <polygon points="280,130 258,172 302,172" fill="white" opacity="0.8"/>
+        <polygon points="60,200 44,230 76,230" fill="white" opacity="0.6"/>
+        <path d="M-10,440 L50,290 L120,370 L200,260 L270,330 L340,240 L390,300 L390,500 L-10,500Z" fill="url(#gMtn2)"/>
+        <rect x="0" y="490" width="380" height="270" fill="url(#gWater)"/>
+        <line x1="30" y1="520" x2="120" y2="520" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+        <line x1="160" y1="538" x2="280" y2="538" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+        <line x1="60" y1="556" x2="200" y2="556" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+        <line x1="20" y1="575" x2="140" y2="575" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <path d="M-10,490 Q90,470 190,480 Q290,470 390,485 L390,540 L-10,540Z" fill="url(#gGrass)"/>
+        <rect x="18" y="430" width="8" height="60" fill="#2a4a2a"/><polygon points="22,390 4,455 40,455" fill="#2d5c38"/><polygon points="22,410 7,465 37,465" fill="#3a6b45"/>
+        <rect x="48" y="445" width="7" height="48" fill="#2a4a2a"/><polygon points="51,408 35,460 67,460" fill="#2d5c38"/>
+        <rect x="330" y="435" width="8" height="56" fill="#2a4a2a"/><polygon points="334,396 316,450 352,450" fill="#2d5c38"/><polygon points="334,415 319,460 349,460" fill="#3a6b45"/>
+        <rect x="356" y="448" width="7" height="44" fill="#2a4a2a"/><polygon points="360,412 344,455 376,455" fill="#2d5c38"/>
+        <path d="M-10,490 L60,560 L120,510 L200,580 L270,530 L340,570 L390,520 L390,600 L-10,600Z" fill="rgba(30,70,100,0.35)"/>
+      </svg>
+
+      <div class="wo-topbar">
+        <div class="wo-topbar-row">
+          <div class="wo-btn" onclick="closeWorkout()"><i class="ti ti-arrow-left"></i></div>
+          <div class="wo-ex-title" id="wo-ex-title">Прыжки с разведением</div>
+          <div class="wo-btn" onclick="closeWorkout()"><i class="ti ti-x"></i></div>
+        </div>
+        <div class="wo-ex-dots" id="wo-ex-dots"></div>
+      </div>
+
+      <div class="rest-overlay" id="rest-overlay">
+        <div class="rest-big" id="rest-num">10</div>
+        <div class="rest-lbl">Отдых</div>
+        <div class="rest-next" id="rest-next-lbl">Следующее: Приседания</div>
+      </div>
+
+      <div class="wo-panel">
+        <div class="scrubber-row">
+          <div class="scrubber-track"><div class="scrubber-fill" id="scrubber-fill"></div></div>
+          <div class="scrubber-time" id="scrubber-time">0:30</div>
+        </div>
+        <div class="wo-controls">
+          <div class="cbtn" onclick="prevEx()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </div>
+          <div class="cbtn primary" onclick="togglePlay()">
+            <svg id="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </div>
+          <div class="cbtn" onclick="skipEx()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const workouts=[
+  {title:'7-минутная тренировка',exercises:[
+    {name:'Прыжки с разведением',dur:30},{name:'Упор лёжа у стены',dur:30},
+    {name:'Приседания',dur:30},{name:'Скручивания пресса',dur:30},
+    {name:'Шаг на стул',dur:30},{name:'Отжимания',dur:30},
+    {name:'Планка',dur:30},{name:'Бег с высоким подъёмом',dur:30},
+    {name:'Выпады',dur:30},{name:'Отжимания с поворотом',dur:30},
+    {name:'Боковая планка (лево)',dur:30},{name:'Боковая планка (право)',dur:30},
+  ]},
+  {title:'Жиросжигание',exercises:[
+    {name:'Берпи',dur:45},{name:'Прыжки на скакалке',dur:45},
+    {name:'Горная лыжница',dur:45},{name:'Прыжки в присяде',dur:45},{name:'Скалолаз',dur:45},
+  ]},
+  {title:'Верх тела',exercises:[
+    {name:'Широкие отжимания',dur:40},{name:'Алмазные отжимания',dur:40},
+    {name:'Обратные отжимания',dur:40},{name:'Пайк-отжимания',dur:40},
+    {name:'Планка с касанием плеч',dur:40},
+  ]},
+];
+let wIdx=0,exIdx=0,timeLeft=30,totalTime=30,playing=true,resting=false,restLeft=0,ticker=null;
+function showTab(t){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));document.getElementById('s-'+t).classList.add('visible');}
+function openWorkout(idx){wIdx=idx;exIdx=0;resting=false;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));document.getElementById('s-workout').classList.add('visible');loadEx();startTimer();}
+function closeWorkout(){clearInterval(ticker);ticker=null;playing=true;showTab('home');}
+function fmtTime(s){return '0:'+String(s).padStart(2,'0');}
+function loadEx(){const w=workouts[wIdx],ex=w.exercises[exIdx];totalTime=ex.dur;timeLeft=ex.dur;document.getElementById('wo-ex-title').textContent=ex.name;document.getElementById('scrubber-fill').style.width='0%';document.getElementById('scrubber-fill').style.background='#533AB7';document.getElementById('scrubber-time').textContent=fmtTime(ex.dur);renderDots();document.getElementById('rest-overlay').classList.remove('show');resting=false;}
+function updateScrubber(){const pct=((totalTime-timeLeft)/totalTime*100).toFixed(1);document.getElementById('scrubber-fill').style.width=pct+'%';document.getElementById('scrubber-time').textContent=fmtTime(timeLeft);}
+function renderDots(){const exs=workouts[wIdx].exercises;document.getElementById('wo-ex-dots').innerHTML=exs.map((_,i)=>'<div class="exdot'+(i<exIdx?' done':i===exIdx?' active':'')+'" style="flex-shrink:0;"></div>').join('');}
+function startRest(){resting=true;restLeft=10;const next=workouts[wIdx].exercises[exIdx+1];document.getElementById('rest-num').textContent=restLeft;document.getElementById('rest-next-lbl').textContent='Следующее: '+(next?next.name:'Финиш!');document.getElementById('rest-overlay').classList.add('show');document.getElementById('scrubber-fill').style.background='#1D9E75';document.getElementById('wo-ex-title').textContent='Отдых';}
+function setPauseIcon(){document.getElementById('play-icon').innerHTML='<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';}
+function setPlayIcon(){document.getElementById('play-icon').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';}
+function startTimer(){clearInterval(ticker);playing=true;setPauseIcon();ticker=setInterval(()=>{if(!playing)return;if(resting){restLeft--;document.getElementById('rest-num').textContent=restLeft;document.getElementById('scrubber-fill').style.width=((10-restLeft)/10*100).toFixed(1)+'%';document.getElementById('scrubber-time').textContent=fmtTime(restLeft);if(restLeft<=0){clearInterval(ticker);ticker=null;loadEx();startTimer();}}else{timeLeft--;updateScrubber();if(timeLeft<=0){const exs=workouts[wIdx].exercises;if(exIdx<exs.length-1){exIdx++;startRest();}else{clearInterval(ticker);ticker=null;closeWorkout();}}}},1000);}
+function togglePlay(){playing=!playing;playing?setPauseIcon():setPlayIcon();}
+function skipEx(){const exs=workouts[wIdx].exercises;if(exIdx<exs.length-1){exIdx++;clearInterval(ticker);ticker=null;loadEx();startTimer();}}
+function prevEx(){if(exIdx>0){exIdx--;clearInterval(ticker);ticker=null;loadEx();startTimer();}}
+</script>
+</body>
+</html>
